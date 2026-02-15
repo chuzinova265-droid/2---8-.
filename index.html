@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+    <title>Экологическая таблица деления на 8</title>
+    <!-- Font Awesome для иконок (экология) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #c8e6c9 0%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            padding: 8px;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Контейнер звёзд (финальная анимация) */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.8;
+            animation: floatStar 6s linear infinite;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes floatStar {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0.8; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        /* Основной игровой контейнер — чуть уже */
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 20px 30px rgba(34, 87, 44, 0.3);
+            padding: 15px 12px 20px;
+            border: 4px solid #2e7d32;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Шапка */
+        .header {
+            background-color: #2e7d32;
+            border-radius: 35px 35px 20px 20px;
+            padding: 12px 10px 8px;
+            margin-bottom: 15px;
+            color: #f1f8e9;
+            text-shadow: 2px 2px 0 #1b5e20;
+            box-shadow: inset 0 -3px 0 #1b5e20;
+        }
+
+        h1 {
+            font-size: clamp(1.4rem, 5vw, 2.2rem);
+            text-align: center;
+            margin: 0;
+            letter-spacing: 1px;
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .eco-poem {
+            font-size: clamp(0.8rem, 3.2vw, 1.1rem);
+            line-height: 1.3;
+            text-align: left;
+            background-color: #388e3c;
+            padding: 10px 14px;
+            border-radius: 30px;
+            margin: 8px 2px 5px;
+            border: 2px dashed #c5e1a5;
+            white-space: pre-line;
+            display: inline-block;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+
+        .eco-poem i {
+            margin-right: 5px;
+            color: #fdd835;
+            animation: pulse 2s infinite;
+        }
+
+        /* Счётчик */
+        .score {
+            background-color: #f1f8e9;
+            color: #1b5e20;
+            font-size: clamp(1.1rem, 4vw, 1.6rem);
+            font-weight: bold;
+            padding: 8px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 5px;
+            border: 3px solid #2e7d32;
+            box-shadow: 0 3px 0 #1b5e20;
+            width: auto;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .score i {
+            color: #ffb74d;
+            margin-right: 5px;
+        }
+
+        /* КАРТОЧКА */
+        .flashcard {
+            background-color: #9ccc65;
+            border-radius: 50px 50px 35px 35px;
+            padding: 12px 12px 16px;
+            border: 4px solid #33691e;
+            box-shadow: 0 10px 0 #33691e, inset 0 2px 10px #dcedc8;
+            margin-bottom: 10px;
+        }
+
+        /* Эмодзи */
+        .eco-emojis {
+            display: flex;
+            justify-content: space-around;
+            font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .eco-emojis span {
+            animation: pulse 2s infinite ease-in-out;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Пример */
+        .example {
+            font-size: clamp(2.2rem, 8vw, 4rem);
+            font-weight: 800;
+            text-align: center;
+            background-color: #dcedc8;
+            padding: 12px 10px;
+            border-radius: 80px;
+            margin: 8px 0 12px;
+            color: #1b5e20;
+            border: 4px solid #2e7d32;
+            box-shadow: inset 0 -5px 0 #81c784;
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .example .result-value {
+            background-color: #2e7d32;
+            color: white;
+            padding: 0.1em 0.5em;
+            border-radius: 60px;
+            font-size: 1.2em;
+            display: inline-block;
+            border: 3px solid #fdd835;
+            transform: scale(1.1);
+            box-shadow: 0 3px 0 #1b5e20;
+        }
+
+        .result-placeholder {
+            background-color: #81c784;
+            color: #1b5e20;
+            padding: 0.1em 0.5em;
+            border-radius: 60px;
+            border: 3px dashed #2e7d32;
+            min-width: 1.5em;
+            display: inline-block;
+        }
+
+        /* Кнопки вариантов — более компактные */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0 12px;
+            align-items: stretch;
+        }
+
+        .option-btn {
+            background-color: #c8e6c9;
+            border: none;
+            padding: 10px 8px;
+            border-radius: 80px;
+            font-size: clamp(1.5rem, 5.5vw, 2.5rem);
+            font-weight: 800;
+            color: #1b5e20;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #558b2f, 0 3px 10px rgba(0,0,0,0.2);
+            transition: all 0.1s ease;
+            border: 3px solid #8bc34a;
+            line-height: 1.2;
+            text-shadow: 0 2px 0 #a5d6a7;
+            animation: wobble 3s infinite alternate;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .option-btn.wrong-click {
+            background-color: #f44336 !important;
+            color: white;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #558b2f;
+        }
+
+        @keyframes wobble {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(0.3deg) scale(1.01); }
+            50% { transform: rotate(-0.3deg) scale(0.99); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        /* Кнопка "Следующий пример" и сообщения */
+        .next-btn, .restart-btn {
+            background-color: #fdd835;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: clamp(1.3rem, 4.5vw, 2rem);
+            font-weight: bold;
+            color: #1b5e20;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b26a00, 0 3px 12px rgba(0,0,0,0.2);
+            transition: 0.08s linear;
+            border: 3px solid #ffe082;
+            margin: 12px auto 6px;
+            width: fit-content;
+            min-width: 220px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .next-btn:active, .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b26a00;
+        }
+
+        /* Сообщения (теперь не исчезают автоматически) */
+        .message, .success-message, .remember-message {
+            font-size: clamp(1.2rem, 4.2vw, 1.9rem);
+            border-radius: 35px;
+            padding: 10px 14px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .message {
+            background-color: #fff9c4;
+            color: #bf360c;
+            border: 4px solid #ffb74d;
+        }
+
+        .success-message {
+            background-color: #c8e6c9;
+            color: #1b5e20;
+            border: 4px solid #2e7d32;
+        }
+
+        .remember-message {
+            background-color: #ffcc80;
+            color: #3e2723;
+            border: 5px solid #f57c00;
+        }
+
+        /* Экран результата */
+        .result-screen {
+            background-color: #a5d6a7;
+            border-radius: 40px;
+            padding: 20px 15px;
+            border: 6px solid #2e7d32;
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: clamp(1.6rem, 6vw, 2.5rem);
+            background-color: #2e7d32;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.3;
+        }
+
+        .final-score .line1 {
+            font-size: 0.9em;
+        }
+        .final-score .line2 {
+            font-size: 1.2em;
+            font-weight: 800;
+        }
+
+        .result-text {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            background-color: #f1f8e9;
+            padding: 18px;
+            border-radius: 35px;
+            margin: 20px 0;
+            border: 4px solid #1b5e20;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            body { padding: 5px; }
+            .game-container { padding: 12px 8px; }
+            .flashcard { padding: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.6rem; }
+            .example { font-size: 2rem; }
+            .option-btn { font-size: 1.8rem; padding: 8px; }
+        }
+
+        @media (max-width: 360px) {
+            .game-container { padding: 8px; }
+            .option-btn { font-size: 1.5rem; }
+        }
+
+        @media (max-height: 700px) {
+            .flashcard { padding: 8px; }
+            .example { padding: 6px; margin: 5px 0; }
+            .options { gap: 6px; margin: 8px 0; }
+            .next-btn { padding: 8px 16px; }
+        }
+
+        @media (orientation: landscape) and (max-height: 600px) {
+            .flashcard { padding: 5px; }
+            .eco-emojis { font-size: 1rem; margin-bottom: 3px; }
+            .option-btn { padding: 5px; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Контейнер для звёзд -->
+<div class="stars-container" id="starsContainer"></div>
+
+<div class="game-container" id="gameContainer">
+    <div class="header">
+        <h1>
+            <i class="fas fa-leaf"></i> Таблица деления на 8 <i class="fas fa-tree"></i>
+        </h1>
+        <div class="eco-poem">
+            <i class="fas fa-seedling"></i> Если умеешь на 8 делить,<br>
+            <i class="fas fa-seedling"></i> Можешь природу от зла сохранить.<br>
+            <i class="fas fa-seedling"></i> Цифры как семена — сеем добро,<br>
+            <i class="fas fa-seedling"></i> Чтобы цвело всё вокруг и росло!
+        </div>
+        <div class="score" id="scoreDisplay">
+            <i class="fas fa-star"></i> Верно: <span id="correctCount">0</span>/20
+        </div>
+    </div>
+
+    <div id="gameArea">
+        <div class="flashcard" id="flashcard">
+            <div class="eco-emojis">
+                <span>🌱</span> <span>🌿</span> <span>🍃</span> <span>🐞</span> <span>🌻</span> <span>🌎</span>
+            </div>
+
+            <div class="example" id="exampleDisplay">
+                <span id="dividend">8</span> : <span id="divisor">1</span> = <span id="resultSlot" class="result-placeholder">?</span>
+            </div>
+
+            <div class="options" id="optionsContainer"></div>
+
+            <!-- Сообщения (изначально скрыты) -->
+            <div id="thinkMessage" class="message hidden"></div>
+            <div id="successMessage" class="success-message hidden"></div>
+            <div id="rememberMessage" class="remember-message hidden"></div>
+
+            <button class="next-btn hidden" id="nextBtn">➡️ Следующий пример</button>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="result-screen hidden">
+        <div class="final-score" id="finalScoreText">
+            <span class="line1">Твой результат:</span>
+            <span class="line2" id="scoreLine2">верных 0 из 20</span>
+        </div>
+        <div class="result-text" id="motivationMessage"></div>
+        <button class="restart-btn" id="restartFromResult">🌱 Начать заново 🌱</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- ДАННЫЕ КАРТОЧЕК (20 штук) -----
+        // ИСПРАВЛЕНО: первый пример 0:8=0 теперь с вариантами 0, 8, 80 (без повтора 0)
+        const cardsData = [
+            { dividend: 0, divisor: 8, correct: 0, wrong: [8, 80] },   // было [8,0] исправлено
+            { dividend: 8, divisor: 1, correct: 8, wrong: [1, 0] },
+            { dividend: 8, divisor: 8, correct: 1, wrong: [0, 11] },
+            { dividend: 16, divisor: 8, correct: 2, wrong: [4, 3] },
+            { dividend: 16, divisor: 2, correct: 8, wrong: [4, 7] },
+            { dividend: 24, divisor: 8, correct: 3, wrong: [4, 6] },
+            { dividend: 24, divisor: 3, correct: 8, wrong: [9, 5] },
+            { dividend: 32, divisor: 8, correct: 4, wrong: [5, 9] },
+            { dividend: 32, divisor: 4, correct: 8, wrong: [6, 9] },
+            { dividend: 40, divisor: 8, correct: 5, wrong: [6, 8] },
+            { dividend: 40, divisor: 5, correct: 8, wrong: [7, 6] },
+            { dividend: 48, divisor: 8, correct: 6, wrong: [7, 8] },
+            { dividend: 48, divisor: 6, correct: 8, wrong: [9, 5] },
+            { dividend: 56, divisor: 8, correct: 7, wrong: [6, 9] },
+            { dividend: 56, divisor: 7, correct: 8, wrong: [9, 6] },
+            { dividend: 64, divisor: 8, correct: 8, wrong: [9, 7] },
+            { dividend: 72, divisor: 8, correct: 9, wrong: [7, 8] },
+            { dividend: 72, divisor: 9, correct: 8, wrong: [7, 9] },
+            { dividend: 80, divisor: 8, correct: 10, wrong: [0, 1] },
+            { dividend: 80, divisor: 10, correct: 8, wrong: [0, 800] }
+        ];
+
+        // ---- Глобальные переменные ----
+        let currentCards = [];
+        let currentIndex = 0;
+        let correctFirstTry = 0;
+        let attempts = 0;
+        let cardLocked = false;
+        let correctChosen = false;
+
+        // DOM элементы
+        const gameArea = document.getElementById('gameArea');
+        const dividendSpan = document.getElementById('dividend');
+        const divisorSpan = document.getElementById('divisor');
+        const resultSlot = document.getElementById('resultSlot');
+        const optionsDiv = document.getElementById('optionsContainer');
+        const thinkMsg = document.getElementById('thinkMessage');
+        const successMsg = document.getElementById('successMessage');
+        const rememberMsg = document.getElementById('rememberMessage');
+        const nextBtn = document.getElementById('nextBtn');
+        const resultScreen = document.getElementById('resultScreen');
+        const finalScoreLine2 = document.getElementById('scoreLine2');
+        const motivationMsg = document.getElementById('motivationMessage');
+        const restartBtn = document.getElementById('restartFromResult');
+        const correctSpan = document.getElementById('correctCount');
+        const starsContainer = document.getElementById('starsContainer');
+
+        // --- вспомогательные функции ---
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function shuffleCards(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            // избегаем соседства похожих
+            for (let i = 0; i < shuffled.length - 1; i++) {
+                const a = shuffled[i];
+                const b = shuffled[i+1];
+                if ((a.dividend === b.dividend && a.divisor !== b.divisor) || (a.dividend === b.divisor && a.divisor === b.dividend)) {
+                    if (i+2 < shuffled.length) {
+                        [shuffled[i+1], shuffled[i+2]] = [shuffled[i+2], shuffled[i+1]];
+                    }
+                }
+            }
+            return shuffled;
+        }
+
+        function updateScore() {
+            correctSpan.textContent = correctFirstTry;
+        }
+
+        function hideResultScreen() {
+            resultScreen.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            starsContainer.innerHTML = '';
+        }
+
+        // Создание разноцветных звёзд
+        function createColorfulStars(count) {
+            starsContainer.innerHTML = '';
+            const colors = ['#ff4444', '#ff8800', '#ffcc00', '#44ff44', '#44ccff', '#aa44ff', '#ff66aa'];
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = '★';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.animationDuration = (4 + Math.random() * 5) + 's';
+                star.style.fontSize = (1.2 + Math.random() * 2.5) + 'rem';
+                star.style.opacity = 0.7 + Math.random() * 0.3;
+                star.style.color = colors[Math.floor(Math.random() * colors.length)];
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function showFinalScreen() {
+            gameArea.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreLine2.textContent = `верных ${correctFirstTry} из 20`;
+
+            let motivation = '';
+            if (correctFirstTry === 20) motivation = '✨ Отлично! Природа в надёжных руках! ✨';
+            else if (correctFirstTry >= 16) motivation = '🌿 Хорошо! Математика учит делить — экология учит беречь. Соедини знания! 🌿';
+            else if (correctFirstTry >= 11) motivation = '🌱 Надо еще тренироваться! Выученные примеры — первые шаги к зелёной планете! 🌱';
+            else motivation = '🍃 Не ленись! Тренируйся! Один шаг к знаниям — и ты уже на пути к зелёному будущему! 🍃';
+
+            motivationMsg.textContent = motivation;
+            createColorfulStars(50);
+        }
+
+        // Загрузка карточки
+        function loadCard(index) {
+            if (index >= currentCards.length) {
+                showFinalScreen();
+                return;
+            }
+
+            const card = currentCards[index];
+            dividendSpan.textContent = card.dividend;
+            divisorSpan.textContent = card.divisor;
+            resultSlot.innerHTML = '?';
+            resultSlot.className = 'result-placeholder';
+
+            attempts = 0;
+            cardLocked = false;
+            correctChosen = false;
+
+            // Скрыть все сообщения
+            thinkMsg.classList.add('hidden');
+            successMsg.classList.add('hidden');
+            rememberMsg.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Варианты ответов
+            const optionValues = [card.correct, ...card.wrong];
+            shuffleArray(optionValues);
+
+            optionsDiv.innerHTML = '';
+            optionValues.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = val;
+                btn.dataset.value = val;
+                btn.addEventListener('click', optionClickHandler);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        // Обработчик клика на вариант
+        function optionClickHandler(e) {
+            if (cardLocked) return;
+
+            const btn = e.currentTarget;
+            const selected = parseInt(btn.dataset.value, 10);
+            const currentCard = currentCards[currentIndex];
+            const correct = currentCard.correct;
+
+            // Подсветка неверного красным
+            if (selected !== correct) {
+                btn.classList.add('wrong-click');
+                setTimeout(() => btn.classList.remove('wrong-click'), 200);
+            }
+
+            if (selected === correct) {
+                // Верный ответ
+                if (attempts === 0 && !correctChosen) {
+                    correctFirstTry++;
+                    correctChosen = true;
+                    updateScore();
+                }
+
+                // Показать похвалу (не скрываем автоматически)
+                successMsg.textContent = '🌱 Молодец! Верные решения спасают природу! 🌱';
+                successMsg.classList.remove('hidden');
+
+                // Вставить ответ в пример
+                resultSlot.innerHTML = `<span class="result-value">${correct}</span>`;
+                removeAllOptionButtons();
+                nextBtn.classList.remove('hidden');
+                cardLocked = true;
+                // Скрываем другие сообщения
+                thinkMsg.classList.add('hidden');
+                rememberMsg.classList.add('hidden');
+            } else {
+                // Неверный ответ
+                attempts++;
+
+                if (attempts >= 3) {
+                    // Третья неверная
+                    cardLocked = true;
+                    // Удалить неверные кнопки, оставить верную
+                    const allBtns = document.querySelectorAll('.option-btn');
+                    allBtns.forEach(b => {
+                        if (parseInt(b.dataset.value, 10) !== correct) {
+                            b.remove();
+                        }
+                    });
+                    rememberMsg.textContent = `🔔 Выучи! Твои знания нужны для спасения и сохранения природы! (ответ: ${correct})`;
+                    rememberMsg.classList.remove('hidden');
+                    nextBtn.classList.remove('hidden');
+                    // Скрыть другие сообщения
+                    thinkMsg.classList.add('hidden');
+                    successMsg.classList.add('hidden');
+                } else {
+                    // Первые две ошибки
+                    thinkMsg.textContent = '📚 Выучи! Твои знания нужны для спасения и сохранения природы!';
+                    thinkMsg.classList.remove('hidden');
+                    // Другие сообщения скрываем
+                    successMsg.classList.add('hidden');
+                    rememberMsg.classList.add('hidden');
+                }
+            }
+        }
+
+        function removeAllOptionButtons() {
+            optionsDiv.innerHTML = '';
+        }
+
+        // Инициализация
+        function initGame() {
+            currentCards = shuffleCards(cardsData);
+            currentIndex = 0;
+            correctFirstTry = 0;
+            updateScore();
+            hideResultScreen();
+            loadCard(currentIndex);
+        }
+
+        // Обработчики
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex + 1 < currentCards.length) {
+                currentIndex++;
+                loadCard(currentIndex);
+            } else {
+                showFinalScreen();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            initGame();
+        });
+
+        initGame();
+    })();
+</script>
+</body>
+</html>
